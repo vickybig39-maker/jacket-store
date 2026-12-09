@@ -1,11 +1,13 @@
 
 
-
-
-
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import {
@@ -18,6 +20,11 @@ import gsap from "gsap";
 
 import "swiper/css";
 import "swiper/css/effect-fade";
+
+// BROWSER MOUNT DETECTION
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 type Jacket = {
   name: string;
@@ -67,8 +74,14 @@ export default function Home() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [scrolled, setScrolled] = useState(false);
 
-  const swiperRef = useRef<SwiperType | null>(null);
+  // DETECT WHEN THE COMPONENT IS RUNNING IN THE BROWSER
+  const isMounted = useSyncExternalStore(
+    subscribe,
+    getClientSnapshot,
+    getServerSnapshot
+  );
 
+  const swiperRef = useRef<SwiperType | null>(null);
   const pageRef = useRef<HTMLElement | null>(null);
 
   // HEADER SCROLL EFFECT
@@ -121,7 +134,6 @@ export default function Home() {
           1.2
         )
         .fromTo(
-          // ".swiper-slide-active .home__image",
           ".swiper-slide-active .home__image-motion",
           { y: 100, opacity: 0 },
           { y: 0, opacity: 1, duration: 1.2 },
@@ -158,10 +170,15 @@ export default function Home() {
 
     if (!activeElement) return;
 
-    // const image = activeElement.querySelector(".home__image");
-    const image = activeElement.querySelector(".home__image-motion");
+    const image = activeElement.querySelector(
+      ".home__image-motion"
+    );
+
     const data = activeElement.querySelector(".home__data");
-    const logos = activeElement.querySelectorAll(".home__logos img");
+
+    const logos = activeElement.querySelectorAll(
+      ".home__logos img"
+    );
 
     gsap.killTweensOf([
       image,
@@ -330,96 +347,103 @@ export default function Home() {
       <section className="home">
         <div className="home__container">
           {/* SWIPER */}
-          <Swiper
-            modules={[Autoplay, EffectFade, Parallax]}
-            effect="fade"
-            fadeEffect={{ crossFade: true }}
-            parallax={true}
-            loop={true}
-            speed={1200}/*800 */
-            autoplay={{
-              delay: 3000,
-              disableOnInteraction: false,
-              pauseOnMouseEnter: false,
-            }}
-            slidesPerView={1}
-            onSwiper={(swiper) => {
-            swiperRef.current = swiper;
-            swiper.autoplay.start();
-          }}
-            onSlideChange={handleSlideChange}
-          >
-            {jackets.map((jacket) => (
-              <SwiperSlide key={jacket.name}>
-                <article
-                  className={`home__slider ${jacket.color}`}
-                >
-                  {/* DECORATIVE NIKE LOGOS */}
-                  <div className="home__logos">
-                    <Image
-                      src="/img/logo-nike.svg"
-                      alt=""
-                      width={790}
-                      height={300}
-                      className="home__logo-1"
-                    />
-
-                    <Image
-                      src="/img/logo-nike.svg"
-                      alt=""
-                      width={790}
-                      height={300}
-                      className="home__logo-2"
-                    />
-
-                    <Image
-                      src="/img/logo-nike.svg"
-                      alt=""
-                      width={790}
-                      height={300}
-                      className="home__logo-3"
-                    />
-                  </div>
-
-                  {/* JACKET IMAGE */}
-                  <div className="home__image" data-swiper-parallax="-800">
-                    <div className="home__image-motion">
+          {isMounted && (
+            <Swiper
+              modules={[Autoplay, EffectFade, Parallax]}
+              effect="fade"
+              fadeEffect={{ crossFade: true }}
+              parallax={true}
+              loop={true}
+              speed={1200}
+              autoplay={{
+                delay: 3000,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: false,
+              }}
+              slidesPerView={1}
+              onSwiper={(swiper) => {
+                swiperRef.current = swiper;
+                swiper.autoplay.start();
+              }}
+              onSlideChange={handleSlideChange}
+            >
+              {jackets.map((jacket) => (
+                <SwiperSlide key={jacket.name}>
+                  <article
+                    className={`home__slider ${jacket.color}`}
+                  >
+                    {/* DECORATIVE NIKE LOGOS */}
+                    <div className="home__logos">
                       <Image
-                        src={jacket.image}
-                        alt={`${jacket.name} jacket`}
-                        width={550}
-                        height={550}
-                        className="home__img"
-                        priority={jacket.name === "Resistance"}
+                        src="/img/logo-nike.svg"
+                        alt=""
+                        width={790}
+                        height={300}
+                        className="home__logo-1"
+                      />
+
+                      <Image
+                        src="/img/logo-nike.svg"
+                        alt=""
+                        width={790}
+                        height={300}
+                        className="home__logo-2"
+                      />
+
+                      <Image
+                        src="/img/logo-nike.svg"
+                        alt=""
+                        width={790}
+                        height={300}
+                        className="home__logo-3"
                       />
                     </div>
-                  </div>
 
-                  {/* JACKET INFORMATION */}
-                  <div className="home__data container">
-                    <div className="home__info">
-                      <h3 className="home__name">
-                        {jacket.name}
-                      </h3>
-
-                      <p className="home__description">
-                        {jacket.description}
-                      </p>
+                    {/* JACKET IMAGE */}
+                    <div
+                      className="home__image"
+                      data-swiper-parallax="-800"
+                    >
+                      <div className="home__image-motion">
+                        <Image
+                          src={jacket.image}
+                          alt={`${jacket.name} jacket`}
+                          width={550}
+                          height={550}
+                          className="home__img"
+                          priority={
+                            jacket.name === "Resistance"
+                          }
+                        />
+                      </div>
                     </div>
 
-                    <p className="home__price">
-                      {jacket.price}
-                    </p>
+                    {/* JACKET INFORMATION */}
+                    <div className="home__data container">
+                      <div className="home__info">
+                        <h3 className="home__name">
+                          {jacket.name}
+                        </h3>
 
-                    <button className="home__button">
-                      <i className="ri-shopping-bag-4-fill" />
-                      Buy Now
-                    </button>
-                  </div>
-                </article>
-              </SwiperSlide>
-            ))}
-          </Swiper>
+                        <p className="home__description">
+                          {jacket.description}
+                        </p>
+                      </div>
+
+                      <p className="home__price">
+                        {jacket.price}
+                      </p>
+
+                      <button className="home__button">
+                        <i className="ri-shopping-bag-4-fill" />
+                        Buy Now
+                      </button>
+                    </div>
+                  </article>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          )}
 
           {/* CUSTOM CIRCULAR PAGINATION */}
           <div className="home__pagination">
@@ -444,3 +468,4 @@ export default function Home() {
     </main>
   );
 }
+
