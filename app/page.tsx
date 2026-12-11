@@ -98,63 +98,105 @@ export default function Home() {
     };
   }, []);
 
+  // // GSAP INITIAL ANIMATIONS
+  // useEffect(() => {
+  //   if (!pageRef.current) return;
+
+  //   const context = gsap.context(() => {
+  //     const timeline = gsap.timeline();
+
+  //     timeline
+  //       .fromTo(
+  //         ".nav > *",
+  //         { y: -30, opacity: 0 },
+  //         {
+  //           y: 0,
+  //           opacity: 1,
+  //           stagger: 0.12,
+  //           duration: 1,
+  //         }
+  //       )
+  //       .fromTo(
+  //         ".swiper-slide-active .home__logos img",
+  //         { y: 200, opacity: 0 },
+  //         {
+  //           y: 0,
+  //           opacity: 0.4,
+  //           stagger: 0.15,
+  //           duration: 1.4,
+  //         },
+  //         0.3
+  //       )
+  //       .fromTo(
+  //         ".swiper-slide-active .home__data",
+  //         { y: 60, opacity: 0 },
+  //         { y: 0, opacity: 1, duration: 1.2 },
+  //         1.2
+  //       )
+  //       .fromTo(
+  //         ".swiper-slide-active .home__image-motion",
+  //         { y: 100, opacity: 0 },
+  //         { y: 0, opacity: 1, duration: 1.2 },
+  //         1.5
+  //       )
+  //       .fromTo(
+  //         ".home__pagination",
+  //         { scale: 0 },
+  //         { scale: 1, duration: 0.8 },
+  //         1.5
+  //       );
+
+  //     // FLOATING JACKET ANIMATION
+  //     gsap.to(".home__img", {
+  //       y: "+=30",
+  //       duration: 2,
+  //       repeat: -1,
+  //       yoyo: true,
+  //       opacity: 1,
+  //       ease: "sine.inOut",
+  //     });
+  //   }, pageRef);
+
+  //   return () => {
+  //     context.revert();
+  //   };
+  // }, []);
+
+
   // GSAP INITIAL ANIMATIONS
   useEffect(() => {
     if (!pageRef.current) return;
 
     const context = gsap.context(() => {
-      const timeline = gsap.timeline();
+      const navigation = pageRef.current?.querySelectorAll(".nav > *");
+      const pagination = pageRef.current?.querySelector(".home__pagination");
 
-      timeline
-        .fromTo(
-          ".nav > *",
+      if (navigation && navigation.length > 0) {
+        gsap.fromTo(
+          navigation,
           { y: -30, opacity: 0 },
           {
             y: 0,
             opacity: 1,
             stagger: 0.12,
             duration: 1,
+            ease: "power2.out",
           }
-        )
-        .fromTo(
-          ".swiper-slide-active .home__logos img",
-          { y: 200, opacity: 0 },
-          {
-            y: 0,
-            opacity: 0.4,
-            stagger: 0.15,
-            duration: 1.4,
-          },
-          0.3
-        )
-        .fromTo(
-          ".swiper-slide-active .home__data",
-          { y: 60, opacity: 0 },
-          { y: 0, opacity: 1, duration: 1.2 },
-          1.2
-        )
-        .fromTo(
-          ".swiper-slide-active .home__image-motion",
-          { y: 100, opacity: 0 },
-          { y: 0, opacity: 1, duration: 1.2 },
-          1.5
-        )
-        .fromTo(
-          ".home__pagination",
-          { scale: 0 },
-          { scale: 1, duration: 0.8 },
-          1.5
         );
+      }
 
-      // FLOATING JACKET ANIMATION
-      gsap.to(".home__img", {
-        y: "+=30",
-        duration: 2,
-        repeat: -1,
-        yoyo: true,
-        opacity: 1,
-        ease: "sine.inOut",
-      });
+      if (pagination) {
+        gsap.fromTo(
+          pagination,
+          { scale: 0 },
+          {
+            scale: 1,
+            duration: 0.8,
+            delay: 1,
+            ease: "back.out(1.7)",
+          }
+        );
+      }
     }, pageRef);
 
     return () => {
@@ -162,64 +204,183 @@ export default function Home() {
     };
   }, []);
 
-  // ANIMATE EACH NEW SLIDE
-  const handleSlideChange = (swiper: SwiperType) => {
-    setActiveSlide(swiper.realIndex);
+  // // ANIMATE EACH NEW SLIDE
+  // const handleSlideChange = (swiper: SwiperType) => {
+  //   setActiveSlide(swiper.realIndex);
 
+  //   const activeElement = swiper.slides[swiper.activeIndex];
+
+  //   if (!activeElement) return;
+
+  //   const image = activeElement.querySelector(
+  //     ".home__image-motion"
+  //   );
+
+  //   const data = activeElement.querySelector(".home__data");
+
+  //   const logos = activeElement.querySelectorAll(
+  //     ".home__logos img"
+  //   );
+
+  //   gsap.killTweensOf([
+  //     image,
+  //     data,
+  //     ...Array.from(logos),
+  //   ]);
+
+  //   gsap.fromTo(
+  //     logos,
+  //     { y: 70, opacity: 0 },
+  //     {
+  //       y: 0,
+  //       opacity: 0.4,
+  //       duration: 1,
+  //       stagger: 0.12,
+  //       overwrite: true,
+  //     }
+  //   );
+
+  //   gsap.fromTo(
+  //     image,
+  //     { y: 80, opacity: 0 },
+  //     {
+  //       y: 0,
+  //       opacity: 1,
+  //       duration: 1.1,
+  //       overwrite: true,
+  //     }
+  //   );
+
+  //   gsap.fromTo(
+  //     data,
+  //     { y: 50, opacity: 0 },
+  //     {
+  //       y: 0,
+  //       opacity: 1,
+  //       duration: 1.1,
+  //       overwrite: true,
+  //     }
+  //   );
+  // };
+
+
+  // ANIMATE THE ACTIVE SLIDE
+  const animateActiveSlide = (swiper: SwiperType) => {
     const activeElement = swiper.slides[swiper.activeIndex];
 
     if (!activeElement) return;
 
-    const image = activeElement.querySelector(
+    const imageMotion = activeElement.querySelector<HTMLElement>(
       ".home__image-motion"
     );
 
-    const data = activeElement.querySelector(".home__data");
-
-    const logos = activeElement.querySelectorAll(
-      ".home__logos img"
+    const jacketImage = activeElement.querySelector<HTMLElement>(
+      ".home__img"
     );
 
-    gsap.killTweensOf([
-      image,
-      data,
-      ...Array.from(logos),
-    ]);
+    const data = activeElement.querySelector<HTMLElement>(
+      ".home__data"
+    );
 
-    gsap.fromTo(
-      logos,
-      { y: 70, opacity: 0 },
-      {
-        y: 0,
-        opacity: 0.4,
-        duration: 1,
-        stagger: 0.12,
-        overwrite: true,
+    const logos = Array.from(
+      activeElement.querySelectorAll<HTMLElement>(
+        ".home__logos img"
+      )
+    );
+
+    // Stop previous animations on all jacket images
+    const allJacketImages = Array.from(swiper.slides).flatMap(
+      (slide) => {
+        const image = slide.querySelector<HTMLElement>(".home__img");
+        return image ? [image] : [];
       }
     );
 
-    gsap.fromTo(
-      image,
-      { y: 80, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 1.1,
-        overwrite: true,
-      }
-    );
+    gsap.killTweensOf(allJacketImages);
 
-    gsap.fromTo(
-      data,
-      { y: 50, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 1.1,
+    if (imageMotion) {
+      gsap.killTweensOf(imageMotion);
+
+      gsap.fromTo(
+        imageMotion,
+        { y: 80, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 1.1,
+          ease: "power2.out",
+          overwrite: true,
+        }
+      );
+    }
+
+    if (data) {
+      gsap.killTweensOf(data);
+
+      gsap.fromTo(
+        data,
+        { y: 50, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 1.1,
+          ease: "power2.out",
+          overwrite: true,
+        }
+      );
+    }
+
+    if (logos.length > 0) {
+      gsap.killTweensOf(logos);
+
+      gsap.fromTo(
+        logos,
+        { y: 70, opacity: 0 },
+        {
+          y: 0,
+          opacity: 0.4,
+          duration: 1,
+          stagger: 0.12,
+          overwrite: true,
+        }
+      );
+    }
+
+    // FLOATING JACKET ANIMATION
+    if (jacketImage) {
+      gsap.to(jacketImage, {
+        y: -35,
+        duration: 1.4,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
         overwrite: true,
-      }
-    );
+      });
+    }
   };
+
+  // INITIALIZE AND ANIMATE SWIPER
+  const handleSwiperInit = (swiper: SwiperType) => {
+    swiperRef.current = swiper;
+
+    requestAnimationFrame(() => {
+      if (!swiper.destroyed) {
+        animateActiveSlide(swiper);
+      }
+    });
+  };
+
+  // ANIMATE EACH NEW SLIDE
+  const handleSlideChange = (swiper: SwiperType) => {
+    setActiveSlide(swiper.realIndex);
+
+    requestAnimationFrame(() => {
+      if (!swiper.destroyed) {
+        animateActiveSlide(swiper);
+      }
+    });
+  };
+
 
   // CLOSE MOBILE MENU
   const closeMenu = () => {
@@ -362,7 +523,8 @@ export default function Home() {
               }}
               slidesPerView={1}
               onSwiper={(swiper) => {
-                swiperRef.current = swiper;
+                // swiperRef.current = swiper;
+                handleSwiperInit(swiper);
                 swiper.autoplay.start();
               }}
               onSlideChange={handleSlideChange}
